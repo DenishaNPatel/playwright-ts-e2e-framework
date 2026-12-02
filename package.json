@@ -6,7 +6,8 @@
   "scripts": {
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "test:api": "playwright test --grep @api"
   },
   "keywords": [],
   "author": "",

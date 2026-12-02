@@ -1,4 +1,4 @@
-import { faker } from '@faker-js/faker';
+import { faker, fakerUK } from '@faker-js/faker';
 
 export interface NewUser {
     first_name: string;
@@ -29,8 +29,8 @@ export function buildUser(overrides: Partial<NewUser> = {}): NewUser {
             street: faker.location.streetAddress(),
             city: faker.location.city(),
             state: faker.location.state(),
-            country: 'NL',
-            postal_code:faker.location.zipCode(),
+            country: fakerUK.location.country(),
+            postal_code:fakerUK.location.zipCode(),
         },
         ...overrides,
     };
