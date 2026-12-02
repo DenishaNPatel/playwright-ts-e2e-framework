@@ -4,11 +4,17 @@ import { AuthApi } from '../api/auth.api';
 import { UserApi } from '../api/users.api';
 import { config } from '../config/env';
 import { buildUser, NewUser } from '../data/user.builder';
+import { AccountPage } from '../pages/account.page';
+import { HomePage } from '../pages/home.page';
+import { LoginPage } from '../pages/login.page';
 
 type TestFixtures= {
     api: ApiClient;
     customerApi: ApiClient;
     registeredUser: NewUser;
+    homePage: HomePage;
+    loginPage: LoginPage;
+    accountPage: AccountPage;
 };
 
 type WorkerFixtures= {
@@ -51,6 +57,10 @@ export const test= base.extend<TestFixtures, WorkerFixtures> ({
         expect(response.status(), `register failed: ${await response.text()}`).toBe(201);
         await use(user);
     },
+
+    homePage: async ({ page }, use) => use(new HomePage(page)),
+    loginPage: async ({ page }, use) => use(new LoginPage(page)),
+    accountPage: async ({ page }, use) => use(new AccountPage(page)),
 });
 
 export { expect }

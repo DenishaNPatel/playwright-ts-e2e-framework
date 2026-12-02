@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { config } from './src/config/env';
+import { CUSTOMER_STATE } from './src/config/paths';
 
 export default defineConfig({
   testDir: './tests',
@@ -13,53 +14,29 @@ export default defineConfig({
   reporter: [['html',{open:'never'}], ['list']],
   use: {
     baseURL: config.baseUrl,
+    testIdAttribute: 'data-test',
     actionTimeout: config.timeouts.action,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure'
   },
 
-  /* Configure projects for major browsers */
   projects: [
+    //Logs in through the UI once and saves the session to disk
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+
+    //Smoke, API and public UI tests. No login required.
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-    },
-    /*
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      testIgnore:[/.*\.setup\.ts/, /authenticated\//],
     },
 
+    //Tests that start already logged in as the customer.
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      name: 'chromium-auth',
+      use: { ...devices['Desktop Chrome'], storageState: CUSTOMER_STATE },
+      testMatch: /authenticated\/.*\.spec\.ts/,
+      dependencies: ['setup'],
     },
-    */
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
   ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });
