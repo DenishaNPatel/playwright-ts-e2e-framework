@@ -7,11 +7,23 @@ export default defineConfig({
   globalSetup: './src/config/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  grepInvert: process.env.RUN_QUARANTINE ? undefined: /@quarantine/,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
   timeout: config.timeouts.test,
   expect: { timeout: config.timeouts.expect },
-  reporter: [['html',{open:'never'}], ['list']],
+  reporter: process.env.CI 
+  ? [
+      ['github'], 
+      ['html', { open:'never' }], 
+      ['junit', { outputFile: 'results/junit.xml' }], 
+      ['allure-playwright', { resultsDir: 'allure-results'}],
+    ]
+  : [
+      ['list'], 
+      ['html', { open:'never'}],
+      ['allure-playwright', { resultsDir: 'allure-results'}],
+    ],
   use: {
     baseURL: config.baseUrl,
     testIdAttribute: 'data-test',
@@ -34,7 +46,7 @@ export default defineConfig({
     //Tests that start already logged in as the customer.
     {
       name: 'chromium-auth',
-      use: { ...devices['Desktop Chrome'], storageState: CUSTOMER_STATE },
+      use: { ...devices['Desktop Chrome'], storageState: CUSTOMER_STATE, video: 'retain-on-failure', },
       testMatch: /authenticated\/.*\.spec\.ts/,
       dependencies: ['setup'],
     },
