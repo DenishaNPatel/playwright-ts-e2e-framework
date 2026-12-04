@@ -1,0 +1,40 @@
+name: Start Toolshop
+description: Starts Toolshop in Docker, waits until it is ready and seeds the database
+
+runs:
+  using: composite
+  steps:
+  - name: Clone and Start Toolshop
+    shell: bash
+    run: |
+      git clone --depth 1 https://github.com/testsmith-io/practice-software-testing "$RUNNER_TEMP/toolshop"
+      cd "$RUNNER_TEMP/toolshop"
+      docker compose -f docker-compose.yml up -d
+    
+  - name: wait for the API and seed the database
+    shell: bash
+    working-directory: ${{runner.temp}}/toolshop
+    run: |
+      ready=0
+      for i in $(seq 1 60); do
+        if curl -fs http://localhost:8091/status > /dev/null; then ready=1; break; fi
+        sleep 5
+      done
+      [ "$ready" = 1 ] || { echo "API did not become ready"; docker compose logs --tail 80; exit 1;}
+
+      seeded=0
+      for i in $(seq 1 10); do
+        if docker compose exec -T laravel-api php artisan migrate:fresh --seed; then seeded=1; break; fi
+        sleep 10
+      done
+      [ "$seeded" = 1 ] || { echo "seeding failed"; docker compose logs --tail 80; exit 1;}
+
+  - name: wait for the UI
+    shell: bash
+    run: |
+      for i in $(seq 1 60); do
+        if curl -fs http://localhost:4200 > /dev/null; then exit 0; fi
+        sleep 5
+      done
+      echo "UI did not become ready"; exit 1
+  
