@@ -1,6 +1,5 @@
 name: e2e
 
-
 on:
   push:
     branches: [main]
@@ -21,14 +20,13 @@ permissions:
 
 env:
   CI: 'true'
-  TEST_ENV: CI
+  TEST_ENV: ci
   TOOLSHOP_MODE: ${{ vars.TOOLSHOP_MODE || 'hosted' }}
   BASE_URL: ${{ vars.TOOLSHOP_MODE == 'docker' && 'http://localhost:4200' || vars.BASE_URL || 'https://practicesoftwaretesting.com' }}
   API_URL: ${{ vars.TOOLSHOP_MODE == 'docker' && 'http://localhost:8091' || vars.API_URL || 'https://api.practicesoftwaretesting.com' }}
 
-
 jobs:
-  test:
+  test: 
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.update_visual_baselines) }}
     name: ${{ matrix.browser }} (${{ matrix.shard }})
     runs-on: ubuntu-latest
@@ -43,7 +41,6 @@ jobs:
           - { browser: webkit, shard: 1/1 }
     steps:
         - uses: actions/checkout@v4
-
 
         - uses: actions/setup-nodet@v4
           with:
@@ -124,4 +121,3 @@ jobs:
               name: visual-baselines
               path: tests/visual/**/*.png
               if-no-files-found: error
-
