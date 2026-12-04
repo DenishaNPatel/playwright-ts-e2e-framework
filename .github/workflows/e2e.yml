@@ -31,7 +31,7 @@ jobs:
   test:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.update_visual_baselines) }}
     name: ${{ matrix.browser }} (${{ matrix.shard }})
-    runs_on: ubuntu-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -41,7 +41,7 @@ jobs:
           - { browser: chromium, shard: 2/2 }
           - { browser: firefox, shard: 1/1 }
           - { browser: webkit, shard: 1/1 }
-      steps:
+    steps:
         - uses: actions/checkout@v4
 
 
@@ -72,10 +72,10 @@ jobs:
             path: blob-report
             retention-days: 7
 
-      merge-reports:
+    merge-reports:
         needs: test
         if: ${{ !cancelled() && needs.test.result != 'skipped' }}
-        runs_on: ubuntu-latest
+        runs-on: ubuntu-latest
         steps:
           - uses: actions/checkout@v4
           - uses: actions/setup-node@v4
@@ -99,9 +99,9 @@ jobs:
               path: playwright-report
               retention-days: 14
 
-      update_visual_baselines:
+    update_visual_baselines:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_visual_baselines }}
-        runs_on: ubuntu-latest
+        runs-on: ubuntu-latest
         timeout-minutes: 30
         steps:
           - uses: actions/checkout@v4
